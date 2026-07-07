@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JARVIS · Vision HUD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="scan-sweep" aria-hidden="true"></div>
+
+<!-- ============================ Topbar ============================ -->
+<header class="hud-topbar">
+  <div class="hud-brand">
+    <div class="arc-mark" aria-hidden="true">
+      <svg viewBox="0 0 60 60" width="34" height="34">
+        <circle cx="30" cy="30" r="26" fill="none" stroke="var(--cyan)" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="30" cy="30" r="18" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+        <circle cx="30" cy="30" r="6" fill="var(--cyan)"/>
+      </svg>
+    </div>
+    <div class="hud-brand-text">
+      <span class="hud-title">JARVIS</span>
+      <span class="hud-subtitle">Vision HUD · Camera Module</span>
+    </div>
+  </div>
+
+  <div class="hud-pills">
+    <span class="pill" id="pillVision"><i class="pill-dot"></i>Vision API</span>
+    <span class="pill" id="pillManager"><i class="pill-dot"></i>Manager Stream</span>
+    <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+</header>
+
+<!-- ============================ Main ============================ -->
+<main class="hud-main">
+
+  <!-- Viewport -->
+  <section class="glass-panel viewport-panel">
+    <div class="video-frame" id="videoFrame">
+      <video id="videoEl" autoplay playsinline muted></video>
+      <canvas id="overlayCanvas"></canvas>
+
+      <div class="hud-corner tl"></div>
+      <div class="hud-corner tr"></div>
+      <div class="hud-corner bl"></div>
+      <div class="hud-corner br"></div>
+
+      <div class="reticle" aria-hidden="true">
+        <div class="reticle-ring r1"></div>
+        <div class="reticle-ring r2"></div>
+        <div class="reticle-cross"></div>
+      </div>
+
+      <div class="video-placeholder" id="videoPlaceholder">
+        <span>CAMERA OFFLINE</span>
+        <small>Click "Engage Camera" to begin analysis</small>
+      </div>
+
+      <div class="emergency-overlay" id="emergencyOverlay"></div>
+
+      <div class="hud-readout hud-readout--tl" id="readoutClock">00:00:00</div>
+      <div class="hud-readout hud-readout--tr" id="readoutLatency">— ms</div>
+      <div class="hud-readout hud-readout--bl" id="readoutInterval">1000 ms cycle</div>
+      <div class="hud-readout hud-readout--br capture-indicator" id="captureIndicator">
+        <i class="capture-dot"></i>STANDBY
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn btn-primary" id="startBtn">Engage Camera</button>
+      <button class="btn btn-danger" id="stopBtn" disabled>Disengage</button>
+      <span class="frame-counter">Frames analyzed: <b id="frameCount">0</b></span>
+    </div>
+  </section>
+
+  <!-- Status rail -->
+  <aside class="glass-panel status-rail">
+    <div class="rail-header">Detection Status</div>
+
+    <div class="hud-chip" id="chipPatient">
+      <span class="chip-label">Patient Detected</span>
+      <span class="chip-dot"></span>
+    </div>
+    <div class="hud-chip" id="chipFall">
+      <span class="chip-label">Fall</span>
+      <span class="chip-dot"></span>
+    </div>
+    <div class="hud-chip" id="chipMedicine">
+      <span class="chip-label">Medicine Taken</span>
+      <span class="chip-dot"></span>
+    </div>
+    <div class="hud-chip" id="chipDoctor">
+      <span class="chip-label">Doctor Present</span>
+      <span class="chip-dot"></span>
+    </div>
+    <div class="hud-chip hud-chip--count" id="chipQueue">
+      <span class="chip-label">Queue Count</span>
+      <span class="chip-value" id="chipQueueValue">0</span>
+    </div>
+    <div class="hud-chip hud-chip--emergency" id="chipEmergency">
+      <span class="chip-label">Emergency</span>
+      <span class="chip-dot"></span>
+    </div>
+
+    <div class="rail-header rail-header--spaced">Activity Log</div>
+    <div class="activity-log" id="activityLog">
+      <div class="activity-empty">No analysis yet.</div>
+    </div>
+  </aside>
+
+</main>
+
+<!-- ============================ Settings drawer ============================ -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="settings-drawer" id="settingsDrawer">
+  <div class="drawer-header">
+    <span>Configuration</span>
+    <button class="icon-btn" id="closeDrawerBtn" aria-label="Close">✕</button>
+  </div>
+  <div class="drawer-body">
+    <label>Vision API endpoint (POST /analyze)
+      <input type="text" id="cfgVisionUrl" placeholder="http://localhost:8001/analyze" />
+    </label>
+    <label>Vision API health endpoint
+      <input type="text" id="cfgVisionHealthUrl" placeholder="http://localhost:8001/health" />
+    </label>
+    <label>Manager Agent base URL
+      <input type="text" id="cfgManagerUrl" placeholder="http://localhost:8000" />
+    </label>
+    <label>Capture interval (ms)
+      <input type="number" id="cfgInterval" min="250" step="250" />
+    </label>
+    <label>Frame form field name
+      <input type="text" id="cfgFieldName" />
+    </label>
+    <label>JPEG quality (0–1)
+      <input type="number" id="cfgQuality" min="0.1" max="1" step="0.05" />
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="cfgStream" />
+      Stream latest frame to Manager dashboard
+    </label>
+    <div class="drawer-actions">
+      <button class="btn btn-primary" id="saveCfgBtn">Save</button>
+      <button class="btn btn-ghost" id="testVisionBtn">Test Vision API</button>
+      <button class="btn btn-ghost" id="testManagerBtn">Test Manager</button>
+    </div>
+    <div class="drawer-test-out" id="drawerTestOut"></div>
+  </div>
+</aside>
+
+<canvas id="captureCanvas" style="display:none"></canvas>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

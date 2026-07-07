@@ -1,0 +1,34 @@
+# =============================================================================
+# Example composition showing how the Manager Agent is intended to sit
+# alongside the four independently running agents. Only manager-agent is
+# built in this repository; the other four services are placeholders
+# showing where your separately built agents would be plugged in.
+# =============================================================================
+services:
+  manager-agent:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - VISION_AGENT_URL=http://vision-agent:8001
+      - OPERATIONS_AGENT_URL=http://operations-agent:8002
+      - COMMUNICATION_AGENT_URL=http://communication-agent:8003
+      
+    depends_on: []
+    restart: unless-stopped
+
+  # vision-agent:
+  #   image: your-org/vision-agent:latest
+  #   ports: ["8001:8001"]
+
+  # operations-agent:
+  #   image: your-org/operations-agent:latest
+  #   ports: ["8002:8002"]
+
+  # communication-agent:
+  #   image: your-org/communication-agent:latest
+  #   ports: ["8003:8003"]
+
+  # analytics-agent:
+  #   image: your-org/analytics-agent:latest
+  #   ports: ["8004:8004"]

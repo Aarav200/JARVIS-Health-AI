@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JARVIS Health AI — Manager Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Ambient background layers (pure decoration, no logic) -->
+  <div class="fx-grid" aria-hidden="true"></div>
+  <div class="fx-glow fx-glow--a" aria-hidden="true"></div>
+  <div class="fx-glow fx-glow--b" aria-hidden="true"></div>
+  <div class="fx-scan" aria-hidden="true"></div>
+
+  <!-- ============================= BOOT SEQUENCE ============================= -->
+  <div class="boot" id="boot" role="status" aria-live="polite">
+    <div class="boot__reticle" aria-hidden="true">
+      <span class="boot__corner tl"></span>
+      <span class="boot__corner tr"></span>
+      <span class="boot__corner bl"></span>
+      <span class="boot__corner br"></span>
+    </div>
+    <div class="boot__core">
+      <svg viewBox="0 0 120 120" class="boot__ring">
+        <circle cx="60" cy="60" r="52" class="boot__ring-track" />
+        <circle cx="60" cy="60" r="52" class="boot__ring-fill" />
+        <circle cx="60" cy="60" r="34" class="boot__ring-inner" />
+      </svg>
+      <span class="boot__mark">J</span>
+    </div>
+    <div class="boot__title">JARVIS <span>HEALTH AI</span></div>
+    <div class="boot__lines" id="bootLines"></div>
+    <div class="boot__bar"><div class="boot__bar-fill" id="bootBarFill"></div></div>
+    <button class="boot__skip" id="bootSkip">Skip intro →</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark-wrap">
+          <div class="brand-mark">J</div>
+          <span class="brand-mark-ring" aria-hidden="true"></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">JARVIS Health AI</div>
+          <div class="brand-sub">Manager Agent</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item active" data-section="overview">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          </span>
+          <span class="nav-label">Overview</span>
+        </a>
+        <a class="nav-item" data-section="agents">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></svg>
+          </span>
+          <span class="nav-label">Agent Status</span>
+        </a>
+        <a class="nav-item" data-section="tasks">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 4h14v16l-3.5-2-3.5 2-3.5-2L5 20z"/><path d="M8 9h8M8 13h8"/></svg>
+          </span>
+          <span class="nav-label">Task Queue</span>
+        </a>
+        <a class="nav-item" data-section="logs">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M7 8h4M7 12h10M7 16h7"/></svg>
+          </span>
+          <span class="nav-label">Logs</span>
+        </a>
+        <a class="nav-item" data-section="hospital">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
+          </span>
+          <span class="nav-label">Hospital Ops</span>
+        </a>
+        <a class="nav-item" data-section="vision">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </span>
+          <span class="nav-label">Live Vision</span>
+        </a>
+        <a class="nav-item" data-section="voice">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </span>
+          <span class="nav-label">Voice</span>
+        </a>
+        <!-- NEW: Admin sidebar item. Purely additive - no existing nav-item touched. -->
+        <a class="nav-item" data-section="admin">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+          </span>
+          <span class="nav-label">Admin</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="conn-row">
+          <div class="pulse-dot" id="connPulse"></div>
+          <span id="connLabel">Connecting…</span>
+        </div>
+        <div class="version-badge">v2.4.0 · MANAGER CORE</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p class="subtitle">Orchestration layer for Vision · Operations · Communication · Analytics</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="clock-badge" id="liveClock">--:--:--</span>
+          <span class="env-badge" id="envBadge">development</span>
+          <button class="btn" id="refreshBtn">
+            <svg viewBox="0 0 24 24" class="btn-icon"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="section active" id="overview">
+        <div class="stat-grid">
+          <div class="stat-card" data-stat="agents">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20c1-3.6 4-5.5 7.5-5.5s6.5 1.9 7.5 5.5"/></svg>
+            </span>
+            <div class="stat-label">Agents Online</div>
+            <div class="stat-value" id="statAgentsOnline">–</div>
+            <div class="stat-bar"><span></span></div>
+          </div>
+          <div class="stat-card" data-stat="queued">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14v16l-3.5-2-3.5 2-3.5-2L5 20z"/></svg>
+            </span>
+            <div class="stat-label">Tasks Queued</div>
+            <div class="stat-value" id="statTasksQueued">–</div>
+            <div class="stat-bar"><span></span></div>
+          </div>
+          <div class="stat-card" data-stat="completed">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+            </span>
+            <div class="stat-label">Tasks Completed</div>
+            <div class="stat-value" id="statTasksCompleted">–</div>
+            <div class="stat-bar"><span></span></div>
+          </div>
+          <div class="stat-card stat-card--danger" data-stat="failed">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17h.01"/></svg>
+            </span>
+            <div class="stat-label">Tasks Failed</div>
+            <div class="stat-value stat-danger" id="statTasksFailed">–</div>
+            <div class="stat-bar"><span></span></div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-header">Agent Health</div>
+            <div class="agent-grid" id="agentGrid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">Recent Logs</div>
+            <div class="log-list" id="miniLogList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AGENTS -->
+      <section class="section" id="agents-section">
+        <div class="panel">
+          <div class="panel-header">Downstream Agent Status</div>
+          <div class="table-scroll">
+          <table class="data-table" id="agentsTable">
+            <thead>
+              <tr><th>Agent</th><th>Base URL</th><th>State</th><th>Latency</th><th>Last Checked</th><th>Failures</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="section" id="tasks-section">
+        <div class="panel">
+          <div class="panel-header">Task Queue</div>
+          <div class="table-scroll">
+          <table class="data-table" id="tasksTable">
+            <thead>
+              <tr><th>Task ID</th><th>Agent</th><th>Status</th><th>Priority</th><th>Created</th><th>Completed</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGS -->
+      <section class="section" id="logs-section">
+        <div class="panel panel--terminal">
+          <div class="panel-header">Orchestration Logs <span class="term-dot" aria-hidden="true"></span></div>
+          <div class="log-list log-list--terminal" id="fullLogList"></div>
+        </div>
+      </section>
+
+      <!-- HOSPITAL OPS (demo widgets) -->
+      <section class="section" id="hospital-section">
+        <div class="panel-note">
+          Demo widgets below are populated from sample data to illustrate the
+          intended hospital-operations view. Once the Vision, Operations,
+          Communication, and Analytics agents are live, these cards render
+          real data returned through the Manager's orchestration endpoints.
+        </div>
+
+        <div class="panel-header standalone">Hospital Overview</div>
+        <div class="hospital-grid" id="hospitalGrid"></div>
+
+        <div class="panel-header standalone">Patient Alerts</div>
+        <div class="alert-list" id="patientAlerts"></div>
+
+        <div class="panel-header standalone">Medicine Alerts</div>
+        <div class="alert-list" id="medicineAlerts"></div>
+
+        <div class="panel-header standalone">Doctor Attendance</div>
+        <div class="panel">
+          <div class="table-scroll">
+          <table class="data-table" id="attendanceTable">
+            <thead>
+              <tr><th>Doctor</th><th>Department</th><th>Status</th><th>Shift</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE VISION -->
+      <section class="section" id="vision-section">
+        <div class="panel">
+          <div class="panel-header">
+            AI Vision Monitoring
+            <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+          </div>
+
+          <div class="vision-frame">
+            <span class="hud-corner hud-tl"></span>
+            <span class="hud-corner hud-tr"></span>
+            <span class="hud-corner hud-bl"></span>
+            <span class="hud-corner hud-br"></span>
+            <span class="hud-scanline" aria-hidden="true"></span>
+            <div class="hud-badge hud-badge--cam">CAM · 01</div>
+            <button class="hud-fullscreen" id="visionFullscreenBtn" title="Fullscreen" type="button">⤢</button>
+
+            <iframe
+                id="visionIframe"
+                src="http://localhost:8500"
+                width="100%"
+                height="850"
+                allow="camera; microphone"
+                allowfullscreen
+                style="
+                    border:none;
+                    border-radius:15px;
+                    background:#000;
+                ">
+            </iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOICE INTERFACE -->
+      <section class="section" id="voice-section">
+        <div class="voice-layout">
+          <div class="voice-stage panel">
+
+            <div class="voice-status" id="voiceStatus">
+              <span class="status-dot idle" id="voiceStatusDot"></span>
+              <span id="voiceStatusText">
+                Idle — click the mic and say "Jarvis"
+              </span>
+            </div>
+
+            <canvas
+              id="waveCanvas"
+              class="wave-canvas"
+              width="640"
+              height="140">
+            </canvas>
+
+            <div class="mic-wrap">
+              <span class="mic-ring mic-ring--1" aria-hidden="true"></span>
+              <span class="mic-ring mic-ring--2" aria-hidden="true"></span>
+              <button
+                class="mic-button"
+                id="micButton">
+
+                🎤
+
+              </button>
+            </div>
+
+            <div class="voice-hint">
+              Wake word:
+              <strong>Jarvis</strong>
+            </div>
+
+            <div class="transcript-box">
+
+              <div class="transcript-label">
+                Live transcript
+              </div>
+
+              <div
+                class="transcript-text"
+                id="transcriptText">
+
+                —
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="voice-side">
+
+            <div class="panel">
+
+              <div class="panel-header">
+                Jarvis Response
+              </div>
+
+              <div
+                class="response-box"
+                id="responseBox">
+
+                No command processed yet.
+
+              </div>
+
+            </div>
+
+            <div class="panel">
+
+              <div class="panel-header">
+                Supported Commands
+              </div>
+
+              <ul
+                class="command-list"
+                id="commandList">
+              </ul>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           NEW: ADMIN DASHBOARD
+           Purely additive section. Nothing above is removed or renamed.
+           All Save/Add/Edit/Delete actions call the Manager's existing
+           POST /operations {action, payload} endpoint, which forwards to
+           the real Operations Agent actions defined in app/action_maps.py.
+           Actions with NO existing backend endpoint (delete for any
+           resource, and the entire Patients + Hospital resources) are
+           clearly marked with TODO banners instead of fake API calls.
+           =================================================================== -->
+      <section class="section" id="admin-section">
+        <div class="panel-note">
+          Admin actions call the Manager's existing
+          <code>POST /operations</code> endpoint, which maps to real
+          Operations Agent routes in <code>app/action_maps.py</code>
+          (<code>list_doctors</code>, <code>update_doctor</code>,
+          <code>list_inventory</code>, <code>update_inventory</code>,
+          <code>list_beds</code>, <code>update_beds</code>,
+          <code>list_footfall</code>, <code>update_footfall</code>).
+          No <strong>delete</strong> action exists for any resource yet,
+          and there is no backend action at all for Patients or Hospital
+          settings — those tabs are marked TODO below instead of calling
+          invented endpoints.
+        </div>
+
+        <div class="admin-tabs" id="adminTabs">
+          <button class="admin-tab active" data-admin-tab="doctors">Doctors</button>
+          <button class="admin-tab" data-admin-tab="medicines">Medicines</button>
+          <button class="admin-tab" data-admin-tab="beds">Beds</button>
+          <button class="admin-tab" data-admin-tab="patients">Patients</button>
+          <button class="admin-tab" data-admin-tab="queue">Queue</button>
+          <button class="admin-tab" data-admin-tab="hospital">Hospital</button>
+        </div>
+
+        <!-- DOCTORS -->
+        <div class="admin-pane active" id="admin-doctors">
+          <div class="panel admin-form-panel">
+            <div class="panel-header">Add / Edit Doctor</div>
+            <form class="admin-form" id="doctorForm">
+              <input type="hidden" id="doctorId" />
+              <div class="form-grid">
+                <label>Doctor Name<input type="text" id="doctorName" required /></label>
+                <label>Department<input type="text" id="doctorDept" required /></label>
+                <label>Shift
+                  <select id="doctorShift">
+                    <option value="morning">Morning</option>
+                    <option value="evening">Evening</option>
+                    <option value="night">Night</option>
+                  </select>
+                </label>
+                <label>Status
+                  <select id="doctorStatus">
+                    <option value="on-duty">On duty</option>
+                    <option value="off-duty">Off duty</option>
+                  </select>
+                </label>
+                <label>Phone<input type="tel" id="doctorPhone" /></label>
+                <label>Email<input type="email" id="doctorEmail" /></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn">Save Doctor</button>
+                <button type="button" class="btn btn--ghost" id="doctorResetBtn">Clear</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              Doctors
+              <button class="btn btn--icon" id="doctorsRefreshBtn" title="Reload">↻</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="doctorsTable">
+                <thead><tr><th>Name</th><th>Department</th><th>Shift</th><th>Status</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
+                <tbody><tr><td colspan="7" class="table-empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEDICINES -->
+        <div class="admin-pane" id="admin-medicines">
+          <div class="panel admin-form-panel">
+            <div class="panel-header">Add / Edit Medicine</div>
+            <form class="admin-form" id="medicineForm">
+              <input type="hidden" id="medicineId" />
+              <div class="form-grid">
+                <label>Medicine Name<input type="text" id="medicineName" required /></label>
+                <label>Category<input type="text" id="medicineCategory" /></label>
+                <label>Stock<input type="number" id="medicineStock" min="0" required /></label>
+                <label>Minimum Stock<input type="number" id="medicineMinStock" min="0" /></label>
+                <label>Expiry<input type="date" id="medicineExpiry" /></label>
+                <label>Supplier<input type="text" id="medicineSupplier" /></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn">Save Medicine</button>
+                <button type="button" class="btn btn--ghost" id="medicineResetBtn">Clear</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              Inventory
+              <button class="btn btn--icon" id="medicinesRefreshBtn" title="Reload">↻</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="medicinesTable">
+                <thead><tr><th>Name</th><th>Category</th><th>Stock</th><th>Min. Stock</th><th>Expiry</th><th>Supplier</th><th>Actions</th></tr></thead>
+                <tbody><tr><td colspan="7" class="table-empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BEDS -->
+        <div class="admin-pane" id="admin-beds">
+          <div class="panel admin-form-panel">
+            <div class="panel-header">Add / Edit Bed</div>
+            <form class="admin-form" id="bedForm">
+              <input type="hidden" id="bedId" />
+              <div class="form-grid">
+                <label>Bed Number<input type="text" id="bedNumber" required /></label>
+                <label>Ward<input type="text" id="bedWard" /></label>
+                <label>Status
+                  <select id="bedStatus">
+                    <option value="available">Available</option>
+                    <option value="occupied">Occupied</option>
+                    <option value="emergency">Emergency</option>
+                  </select>
+                </label>
+                <label>Patient<input type="text" id="bedPatient" /></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn">Save Bed</button>
+                <button type="button" class="btn btn--ghost" id="bedResetBtn">Clear</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              Beds
+              <button class="btn btn--icon" id="bedsRefreshBtn" title="Reload">↻</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="bedsTable">
+                <thead><tr><th>Bed #</th><th>Ward</th><th>Status</th><th>Patient</th><th>Actions</th></tr></thead>
+                <tbody><tr><td colspan="5" class="table-empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PATIENTS (no backend endpoint exists yet) -->
+        <div class="admin-pane" id="admin-patients">
+          <div class="panel-note panel-note--todo">
+            TODO: no Patients endpoint exists in <code>app/action_maps.py</code>
+            for the Operations Agent (no <code>list_patients</code> /
+            <code>update_patient</code> action). The form below is wired up
+            for when that endpoint exists, but Save is disabled so this
+            never calls a fake API.
+          </div>
+          <div class="panel admin-form-panel">
+            <div class="panel-header">Add / Edit Patient</div>
+            <form class="admin-form" id="patientForm">
+              <input type="hidden" id="patientId" />
+              <div class="form-grid">
+                <label>Patient Name<input type="text" id="patientName" required /></label>
+                <label>Age<input type="number" id="patientAge" min="0" /></label>
+                <label>Gender
+                  <select id="patientGender">
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label>Doctor<input type="text" id="patientDoctor" /></label>
+                <label>Ward<input type="text" id="patientWard" /></label>
+                <label>Bed<input type="text" id="patientBed" /></label>
+                <label>Status
+                  <select id="patientStatus">
+                    <option value="admitted">Admitted</option>
+                    <option value="discharged">Discharged</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="patientSaveBtn" disabled title="No backend endpoint yet — see TODO above">Save Patient (disabled — TODO)</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-header">Patients</div>
+            <div class="table-scroll">
+              <table class="data-table" id="patientsTable">
+                <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Doctor</th><th>Ward</th><th>Bed</th><th>Status</th></tr></thead>
+                <tbody><tr><td colspan="7" class="table-empty">No Patients endpoint available yet — TODO in app/action_maps.py.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUEUE -->
+        <div class="admin-pane" id="admin-queue">
+          <div class="panel-note panel-note--todo">
+            Queue uses the existing <code>list_footfall</code> /
+            <code>update_footfall</code> actions as the closest match for
+            "queue". TODO: confirm the exact field names the Operations
+            Agent's footfall endpoint expects/returns — the table below
+            renders whatever fields come back rather than assuming a
+            fixed shape.
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              Queue
+              <button class="btn btn--icon" id="queueRefreshBtn" title="Reload">↻</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="queueTable">
+                <thead><tr id="queueTableHead"><th>Loading…</th></tr></thead>
+                <tbody><tr><td class="table-empty">Loading…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- HOSPITAL (no backend endpoint exists yet) -->
+        <div class="admin-pane" id="admin-hospital">
+          <div class="panel-note panel-note--todo">
+            TODO: no Operations Agent action exists to read or update
+            hospital-level settings (name, total beds, emergency contact,
+            address, administrator). <code>dashboard</code> only returns
+            aggregate stats, not editable settings. Save is disabled here
+            until a real endpoint is added to <code>app/action_maps.py</code>.
+          </div>
+          <div class="panel admin-form-panel">
+            <div class="panel-header">Hospital Settings</div>
+            <form class="admin-form" id="hospitalForm">
+              <div class="form-grid">
+                <label>Hospital Name<input type="text" id="hospitalName" /></label>
+                <label>Total Beds<input type="number" id="hospitalTotalBeds" min="0" /></label>
+                <label>Emergency Contact<input type="tel" id="hospitalEmergencyContact" /></label>
+                <label>Address<input type="text" id="hospitalAddress" /></label>
+                <label>Administrator<input type="text" id="hospitalAdministrator" /></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="hospitalSaveBtn" disabled title="No backend endpoint yet — see TODO above">Save (disabled — TODO)</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+      <!-- ===================================== END ADMIN DASHBOARD ===================================== -->
+
+    </main>
+  </div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

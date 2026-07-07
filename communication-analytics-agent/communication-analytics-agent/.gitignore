@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.venv/
+venv/
+env/
+.pytest_cache/
+reports/*.json
+reports/*.md
+!reports/.gitkeep
+.DS_Store
+*.log
+.idea/
+.vscode/

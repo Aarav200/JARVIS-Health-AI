@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Command Console · Communication &amp; Analytics Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="pulse-mark" width="46" height="28" viewBox="0 0 140 40" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="0,20 25,20 32,6 40,34 48,20 58,20 64,12 70,28 76,20 140,20"
+        fill="none" stroke="var(--accent-teal)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-title">COMMAND CONSOLE</span>
+      <span class="brand-sub">Communication &amp; Analytics Agent</span>
+    </div>
+  </div>
+
+  <div class="topbar-controls">
+    <label for="district-select" class="visually-hidden">District</label>
+    <select id="district-select">
+      <option value="all">All Districts</option>
+    </select>
+    <input id="api-key-input" type="password" placeholder="X-API-Key" title="API key for POST actions" style="width:130px" />
+    <button id="refresh-btn" class="btn-ghost">Refresh</button>
+    <span id="status-dot" class="status-dot" title="Connection status"></span>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- KPI Row -->
+  <section class="kpi-row">
+    <div class="kpi-card">
+      <span class="kpi-label">Total Patients (7d)</span>
+      <span class="kpi-value" id="kpi-patients">—</span>
+      <span class="kpi-trend" id="kpi-patients-trend">—</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Medicine Units Dispensed</span>
+      <span class="kpi-value" id="kpi-medicine">—</span>
+      <span class="kpi-trend" id="kpi-medicine-trend">Top: —</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Avg. Hospital Score</span>
+      <span class="kpi-value" id="kpi-hscore">—</span>
+      <span class="kpi-trend" id="kpi-hscore-trend">—</span>
+    </div>
+    <div class="kpi-card kpi-card--alert">
+      <span class="kpi-label">Top Condition</span>
+      <span class="kpi-value" id="kpi-condition">—</span>
+      <span class="kpi-trend" id="kpi-condition-trend">Last 7 days</span>
+    </div>
+  </section>
+
+  <div class="hr-pulse" aria-hidden="true">
+    <svg width="100%" height="16" preserveAspectRatio="none" viewBox="0 0 800 16">
+      <polyline points="0,8 340,8 350,1 360,15 370,8 800,8" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <section class="panel panel--wide">
+    <div class="panel-head">
+      <h2>Patient Inflow Forecast <span class="panel-tag">next 7 days</span></h2>
+    </div>
+    <canvas id="patientForecastChart" height="110"></canvas>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Hospital Performance</h2>
+    </div>
+    <canvas id="hospitalScoreChart" height="140"></canvas>
+  </section>
+
+  <!-- Charts Row 2 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Top Priority Medicines</h2>
+    </div>
+    <canvas id="medicineDemandChart" height="140"></canvas>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Top Conditions</h2>
+    </div>
+    <canvas id="conditionChart" height="140"></canvas>
+  </section>
+
+  <section class="panel panel--wide">
+    <div class="panel-head">
+      <h2>District Comparison <span class="panel-tag">avg hospital score</span></h2>
+    </div>
+    <canvas id="districtCompareChart" height="90"></canvas>
+  </section>
+
+  <!-- Action Console -->
+  <section class="panel panel--wide panel--console">
+    <div class="panel-head">
+      <h2>Action Console</h2>
+      <span class="panel-tag">Trigger Communication Agent</span>
+    </div>
+    <div class="console-grid">
+
+      <form id="remind-form" class="console-form">
+        <h3>Medicine Reminder</h3>
+        <input required name="patient_name" placeholder="Patient name" />
+        <input required name="phone" placeholder="+91XXXXXXXXXX" />
+        <input required name="medicine_name" placeholder="Medicine name" />
+        <input name="dosage" placeholder="Dosage (e.g. 1 tablet)" />
+        <select name="channel">
+          <option value="auto">Auto (WhatsApp → SMS)</option>
+          <option value="sms">SMS</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="voice">Voice Call</option>
+        </select>
+        <button type="submit" class="btn-primary">Send Reminder</button>
+        <pre class="console-out" id="remind-out"></pre>
+      </form>
+
+      <form id="emergency-form" class="console-form console-form--alert">
+        <h3>Emergency Alert</h3>
+        <input required name="patient_name" placeholder="Patient name" />
+        <input required name="phone" placeholder="+91XXXXXXXXXX" />
+        <input required name="reason" placeholder="Reason (e.g. chest pain)" />
+        <input name="location" placeholder="Location" />
+        <button type="submit" class="btn-danger">Trigger Emergency</button>
+        <pre class="console-out" id="emergency-out"></pre>
+      </form>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>Communication &amp; Analytics Agent v1.0 — FastAPI · Gemini · Twilio · Pandas</span>
+  <span id="last-updated">Last updated: —</span>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JARVIS Health AI — Manager Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">J</div>
+        <div class="brand-text">
+          <div class="brand-title">JARVIS Health AI</div>
+          <div class="brand-sub">Manager Agent</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" data-section="overview">Overview</a>
+        <a class="nav-item" data-section="agents">Agent Status</a>
+        <a class="nav-item" data-section="tasks">Task Queue</a>
+        <a class="nav-item" data-section="logs">Logs</a>
+        <a class="nav-item" data-section="hospital">Hospital Ops</a>
+        <a class="nav-item" data-section="camera">Camera</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="pulse-dot" id="connPulse"></div>
+        <span id="connLabel">Connecting…</span>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p class="subtitle">Orchestration layer for Vision · Operations · Communication · Analytics</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="env-badge" id="envBadge">development</span>
+          <button class="btn" id="refreshBtn">Refresh</button>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="section active" id="overview">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Agents Online</div>
+            <div class="stat-value" id="statAgentsOnline">–</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tasks Queued</div>
+            <div class="stat-value" id="statTasksQueued">–</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tasks Completed</div>
+            <div class="stat-value" id="statTasksCompleted">–</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tasks Failed</div>
+            <div class="stat-value stat-danger" id="statTasksFailed">–</div>
+          </div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel">
+            <div class="panel-header">Agent Health</div>
+            <div class="agent-grid" id="agentGrid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">Recent Logs</div>
+            <div class="log-list" id="miniLogList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AGENTS -->
+      <section class="section" id="agents-section">
+        <div class="panel">
+          <div class="panel-header">Downstream Agent Status</div>
+          <table class="data-table" id="agentsTable">
+            <thead>
+              <tr><th>Agent</th><th>Base URL</th><th>State</th><th>Latency</th><th>Last Checked</th><th>Failures</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TASKS -->
+      <section class="section" id="tasks-section">
+        <div class="panel">
+          <div class="panel-header">Task Queue</div>
+          <table class="data-table" id="tasksTable">
+            <thead>
+              <tr><th>Task ID</th><th>Agent</th><th>Status</th><th>Priority</th><th>Created</th><th>Completed</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LOGS -->
+      <section class="section" id="logs-section">
+        <div class="panel">
+          <div class="panel-header">Orchestration Logs</div>
+          <div class="log-list" id="fullLogList"></div>
+        </div>
+      </section>
+
+      <!-- HOSPITAL OPS (demo widgets) -->
+      <section class="section" id="hospital-section">
+        <div class="panel-note">
+          Demo widgets below are populated from sample data to illustrate the
+          intended hospital-operations view. Once the Vision, Operations,
+          Communication, and Analytics agents are live, these cards render
+          real data returned through the Manager's orchestration endpoints.
+        </div>
+
+        <div class="panel-header standalone">Hospital Overview</div>
+        <div class="hospital-grid" id="hospitalGrid"></div>
+
+        <div class="panel-header standalone">Patient Alerts</div>
+        <div class="alert-list" id="patientAlerts"></div>
+
+        <div class="panel-header standalone">Medicine Alerts</div>
+        <div class="alert-list" id="medicineAlerts"></div>
+
+        <div class="panel-header standalone">Doctor Attendance</div>
+        <div class="panel">
+          <table class="data-table" id="attendanceTable">
+            <thead>
+              <tr><th>Doctor</th><th>Department</th><th>Status</th><th>Shift</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CAMERA -->
+      <section class="section" id="camera-section">
+        <div class="panel-note">
+          Live feed is captured and analyzed by the standalone Camera module
+          against the Vision Agent's <code>/analyze</code> endpoint, then
+          streamed here for display. The Manager never processes the image
+          itself — this page only shows the latest frame it was pushed.
+        </div>
+
+        <div class="camera-layout">
+          <div class="camera-viewport">
+            <div class="camera-frame-wrap" id="cameraFrameWrap">
+              <img id="cameraFrameImg" alt="Latest analyzed camera frame" />
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                Waiting for the Camera module to stream a frame…
+              </div>
+              <div class="hud-corner tl"></div>
+              <div class="hud-corner tr"></div>
+              <div class="hud-corner bl"></div>
+              <div class="hud-corner br"></div>
+              <div class="emergency-flash" id="emergencyFlash"></div>
+            </div>
+            <div class="camera-meta">
+              <span id="cameraSource">source: —</span>
+              <span id="cameraReceivedAt">received: —</span>
+            </div>
+          </div>
+
+          <div class="camera-status-rail">
+            <div class="hud-chip" id="chipPatient"><span class="hud-chip-label">Patient Detected</span><span class="hud-chip-dot"></span></div>
+            <div class="hud-chip" id="chipFall"><span class="hud-chip-label">Fall</span><span class="hud-chip-dot"></span></div>
+            <div class="hud-chip" id="chipMedicine"><span class="hud-chip-label">Medicine Taken</span><span class="hud-chip-dot"></span></div>
+            <div class="hud-chip" id="chipDoctor"><span class="hud-chip-label">Doctor Present</span><span class="hud-chip-dot"></span></div>
+            <div class="hud-chip hud-chip--count" id="chipQueue">
+              <span class="hud-chip-label">Queue Count</span>
+              <span class="hud-chip-value" id="chipQueueValue">0</span>
+            </div>
+            <div class="hud-chip hud-chip--emergency" id="chipEmergency"><span class="hud-chip-label">Emergency</span><span class="hud-chip-dot"></span></div>
+          </div>
+        </div>
+
+        <div class="panel-header standalone">Recent Detections</div>
+        <div class="panel">
+          <table class="data-table" id="cameraHistoryTable">
+            <thead>
+              <tr><th>Time</th><th>Patient</th><th>Fall</th><th>Medicine</th><th>Doctor</th><th>Queue</th><th>Emergency</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

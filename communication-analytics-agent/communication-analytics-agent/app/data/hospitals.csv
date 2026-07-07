@@ -1,0 +1,11 @@
+hospital_name,district,bed_occupancy_rate,avg_wait_time_minutes,patient_satisfaction_pct,staff_to_patient_ratio,equipment_uptime_pct,readmission_rate_pct
+Victoria General Hospital,Bengaluru Urban,66.2,26.0,86.1,0.2,90.2,10.7
+Bowring Hospital,Bengaluru Urban,80.8,65.4,90.9,0.28,71.9,4.6
+Jayadeva Institute,Bengaluru Urban,96.0,18.8,89.2,0.28,73.4,16.7
+K.R. Hospital,Mysuru,95.3,50.0,70.9,0.3,88.5,12.0
+Cheluvamba Hospital,Mysuru,87.9,14.4,59.2,0.2,80.3,12.2
+Lady Goschen Hospital,Mangaluru,66.5,45.2,62.6,0.23,97.6,16.3
+Wenlock District Hospital,Mangaluru,96.2,48.4,75.6,0.37,72.4,17.7
+BIMS District Hospital,Belagavi,77.6,53.9,84.9,0.31,96.3,6.6
+ESIC Hospital Kalaburagi,Kalaburagi,80.2,38.0,83.9,0.24,96.3,9.8
+District Hospital Kalaburagi,Kalaburagi,80.4,42.1,80.5,0.27,97.7,4.1
